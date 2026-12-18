@@ -995,3 +995,34 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+# GOOGLE_SEARCH_CONSOLE_VERIFICATION
+from pathlib import Path as _GSCPath
+import re as _GSCRe
+
+_gsc_file = _GSCPath("dist/index.html")
+if not _gsc_file.exists():
+    raise SystemExit("ERROR: dist/index.html not found")
+
+_gsc_html = _gsc_file.read_text(encoding="utf-8")
+_gsc_html = _GSCRe.sub(
+    r'<meta\b(?=[^>]*\bname\s*=\s*["\']google-site-verification["\'])[^>]*>\s*',
+    '',
+    _gsc_html,
+    flags=_GSCRe.I
+)
+
+_gsc_tag = '<meta name="google-site-verification" content="bNEd929pKWnv3eiyLRpK56n4W0SSEIggL_geAzB2jk4" />'
+_gsc_head = _GSCRe.search(r'</head\s*>', _gsc_html, flags=_GSCRe.I)
+
+if not _gsc_head:
+    raise SystemExit("ERROR: Homepage closing </head> not found")
+
+_gsc_html = (
+    _gsc_html[:_gsc_head.start()]
+    + _gsc_tag + "\n"
+    + _gsc_html[_gsc_head.start():]
+)
+_gsc_file.write_text(_gsc_html, encoding="utf-8")
+print("Google Search Console tag added")
